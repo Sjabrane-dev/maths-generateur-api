@@ -88,7 +88,18 @@ def liste_chapitres(niveau: str):
         resultats = conn.execute(
             "SELECT numero, titre FROM chapitres WHERE classe = ? ORDER BY numero", (niveau,)
         ).fetchall()
-    return [{"numero": l[0], "titre": l[1]} for l in resultats]
+    return [{"numero": numero_affiche(l[0]), "titre": l[1]} for l in resultats]
+
+
+def numero_affiche(n):
+    """2 -> 2 ; 2.1 -> « 2 bis » ; 2.2 -> « 2 ter » ; 2.3 -> « 2 quater »
+    (chapitres intercalés : on les range dans banque.db avec un numéro décimal)."""
+    if isinstance(n, float):
+        entier, rang = int(n), round((n - int(n)) * 10)
+        if rang == 0:
+            return entier
+        return f"{entier} " + {1: "bis", 2: "ter", 3: "quater"}.get(rang, str(rang))
+    return n
 
 
 @app.post("/generer-pdf")
