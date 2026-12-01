@@ -31,12 +31,7 @@ class ErreurGeneration(Exception):
 
 
 def generer_preambule(titre_fiche="Feuille d'exercices", lycee="LPO Jacques Brel"):
-    titre_echappe = "".join(
-        {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
-         "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
-         "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}.get(c, c)
-        for c in (titre_fiche or "Feuille d'exercices")
-    )
+    titre_echappe = echapper_latex(titre_fiche or "Feuille d'exercices")   # gère aussi ℝ, ², √…
     return r"""\documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -106,6 +101,10 @@ _SPECIAUX = {
     "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
     "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
     "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+    # symboles Unicode des titres (ex. « Calcul dans ℝ ») que pdflatex ne connaît pas
+    "ℕ": r"\ensuremath{\mathbb{N}}", "ℤ": r"\ensuremath{\mathbb{Z}}", "𝔻": r"\ensuremath{\mathbb{D}}",
+    "ℚ": r"\ensuremath{\mathbb{Q}}", "ℝ": r"\ensuremath{\mathbb{R}}", "ℂ": r"\ensuremath{\mathbb{C}}",
+    "²": r"\textsuperscript{2}", "³": r"\textsuperscript{3}", "√": r"\ensuremath{\surd}",
 }
 
 _MOT_MATHS = re.compile(r"[A-Za-z0-9]+(?:[_^](?:\{[^{}]*\}|[A-Za-z0-9]+))+")
